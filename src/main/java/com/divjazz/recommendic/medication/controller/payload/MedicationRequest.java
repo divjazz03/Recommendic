@@ -10,8 +10,12 @@ public record MedicationRequest(
         @NotBlank(message = "name is required") String name,
         @NotBlank(message = "Dosage is required") String dosage,
         @NotBlank(message = "frequency is required") String medicationFrequency,
-        @NotNull(message = "durationValue is required") @Min(value = 1L, message = "Duration should not be less than 1") Integer durationValue,
-        @NotNull(message = "durationType is required") @ValidEnum(enumClass = DurationType.class, message = "durationType is invalid") String durationType,
-        @NotBlank(message = "instructions is required") String instructions
+        @NotBlank(message = "instructions is required") String instructions,
+        @NotBlank(message = "route is required") String route,
+        @NotBlank(message = "type is required") String type,
+        @NotBlank(message = "diagnosisId is required") String diagnosisId,
+        @NotBlank(message = "duration is required") String duration,
+        String patientInstructions,
+        String pharmacistNotes
 ) {
 }

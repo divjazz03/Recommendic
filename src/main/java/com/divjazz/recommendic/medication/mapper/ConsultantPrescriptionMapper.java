@@ -14,5 +14,8 @@ public interface ConsultantPrescriptionMapper extends PrescriptionMapper{
     @Mapping(target = "date", source = "createdAt", dateFormat = "yyyy-MM-dd")
     @Mapping(target = "prescriberName", source = "prescriber.profile.userName.fullName")
     @Mapping(target = "prescriberId", source = "prescriber.userId")
+    @Mapping(target = "diagnosis", source = "consultation", qualifiedByName = "primaryDiagnosis")
+    @Mapping(target = "medications", source = "medications")
+    @Mapping(target = "id", source = "prescriptionId")
     ConsultantPrescriptionResponse prescriptionToResponse(Prescription prescription);
 }

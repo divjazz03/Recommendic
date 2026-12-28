@@ -10,7 +10,7 @@ server:
       max: ${TOMCAT_MAX_THREADS:200}
       min-spare: ${TOMCAT_MIN_SPARE:10}
     max-swallow-size: 50MB
-  shutdown: graceful
+  shutdown: immediate
   port: ${SERVER_PORT}
 
 spring:
@@ -41,7 +41,7 @@ spring:
     hikari:
       auto-commit: true
   jpa:
-    show-sql: true
+    show-sql: false
     open-in-view: false
     hibernate:
       ddl-auto: none
@@ -70,6 +70,7 @@ spring:
   main:
     banner-mode: off
     # lazy-initialization: true
+
 
   jmx:
     enabled: false
@@ -114,7 +115,7 @@ logging:
     org.flywaydb: info
     io.zonky.test: warn
     org.springframework.security: warn
-    org.springframework.context.support.DefaultLifecycleProcessor: debug
+    org.springframework.context.support.DefaultLifecycleProcessor: warn
     org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer: error
 
 

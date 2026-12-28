@@ -32,7 +32,7 @@ public class AvailabilityService {
 
     private final ScheduleRepository scheduleRepository;
     private final AppointmentRepository appointmentRepository;
-
+    @Transactional(readOnly = true)
     public Set<Slot> getAvailableSlotsByDateAndConsultantId(String startDate, String consultantId) {
         LocalDateTime startDateTime;
         try{
@@ -43,7 +43,7 @@ public class AvailabilityService {
         return getSlots(consultantId, startDateTime).stream().filter(slot -> LocalDateTime.parse(slot.dateTime()).toLocalDate().isEqual(LocalDate.parse(startDate))).collect(Collectors.toSet());
     }
 
-
+    @Transactional(readOnly = true)
     public Set<Slot> getTodayAvailableSlots(String consultantId) {
         var startDate = LocalDateTime.now();
         return getSlots(consultantId, startDate);

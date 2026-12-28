@@ -1,9 +1,7 @@
-package com.divjazz.recommendic.consultation.model;
+package com.divjazz.recommendic.consultation.model.clinicalnote;
 
 import com.divjazz.recommendic.consultation.enums.DocumentationStatus;
-import com.divjazz.recommendic.global.Auditable;
-import com.divjazz.recommendic.user.model.Consultant;
-import com.divjazz.recommendic.user.model.Patient;
+import com.divjazz.recommendic.consultation.model.Consultation;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.f4b6a3.ulid.UlidCreator;
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;

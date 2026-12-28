@@ -1,9 +1,7 @@
 package com.divjazz.recommendic.consultation.dto;
 
-import com.divjazz.recommendic.consultation.model.*;
+import com.divjazz.recommendic.consultation.model.clinicalnote.*;
 import jakarta.validation.constraints.NotBlank;
-
-import java.util.Set;
 
 public record NoteUpdateRequest(
         @NotBlank(message = "consultationId is required") String consultationId,

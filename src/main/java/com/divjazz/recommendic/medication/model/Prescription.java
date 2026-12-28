@@ -12,6 +12,8 @@ import lombok.*;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
+import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -40,8 +42,15 @@ public class Prescription extends Auditable {
     @Column (name = "status")
     @Enumerated(EnumType.STRING)
     private PrescriptionStatus status;
-    @Column (name = "notes")
-    private String notes;
+    private String diagnosis;
 
+
+    public void addMedication (Medication medication) {
+        if (Objects.nonNull(medications)) {
+            medications.add(medication);
+        }else{
+            medications = new HashSet<>(Set.of(medication));
+        }
+    }
 
 }

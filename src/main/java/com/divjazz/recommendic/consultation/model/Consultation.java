@@ -1,21 +1,17 @@
 package com.divjazz.recommendic.consultation.model;
 
+import com.divjazz.recommendic.consultation.model.clinicalnote.Diagnosis;
 import com.divjazz.recommendic.global.Auditable;
 import com.divjazz.recommendic.appointment.model.Appointment;
 import com.divjazz.recommendic.consultation.enums.ConsultationChannel;
 import com.divjazz.recommendic.consultation.enums.ConsultationStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.f4b6a3.ulid.UlidCreator;
-import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.Type;
-import org.hibernate.generator.EventType;
-import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 @Getter
@@ -69,5 +65,11 @@ public class Consultation extends Auditable {
         this.consultationStatus = ConsultationStatus.SCHEDULED;
         this.scheduledAt = LocalDateTime.now();
         this.consultationId = "CSTN-"+ UlidCreator.getMonotonicUlid();
+    }
+
+    public Optional<Diagnosis> getPrimaryDiagnosis () {
+        return diagnosis.stream()
+                .filter(diag -> diag.type() == Diagnosis.DiagnosisRole.PRIMARY)
+                .findFirst();
     }
 }

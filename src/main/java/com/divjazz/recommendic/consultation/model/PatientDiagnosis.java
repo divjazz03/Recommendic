@@ -1,5 +1,6 @@
 package com.divjazz.recommendic.consultation.model;
 
+import com.divjazz.recommendic.consultation.model.clinicalnote.Diagnosis;
 import com.divjazz.recommendic.global.Auditable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.f4b6a3.ulid.UlidCreator;

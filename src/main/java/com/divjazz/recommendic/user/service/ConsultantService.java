@@ -150,6 +150,7 @@ public class ConsultantService {
                     Gender.valueOf(consultantRegistrationParams.gender().toUpperCase(Locale.ENGLISH)),
                     userCredential, role);
             user.setCertified(false);
+            user.setOnboardingStage(OnboardingStage.PROFESSIONAL_INFO);
             user.setUserStage(UserStage.ONBOARDING);
             var profilePicture = new ProfilePicture();
 
@@ -257,7 +258,7 @@ public class ConsultantService {
                 consultantProfile.getAddress(),
                 consultantProfile.getProfilePicture(),
                 consultant.getOnboardingStage(),
-                consultant.getSpecialization().getName()
+                Optional.ofNullable(consultant.getSpecialization()).map(MedicalCategoryEntity::getName).orElse(null)
         );
 
     }

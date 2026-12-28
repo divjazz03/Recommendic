@@ -1,40 +1,4 @@
--- CHILD TABLES
-TRUNCATE TABLE
-    consultation_reviews,
-    consultations,
-    consultation_sessions,
-    appointments,
-    schedule_slots,
-    consultant_stats,
-    consultant_educations,
-    articles,
-    comments,
-    messages,
-    chat_sessions,
-    notifications,
-    certifications,
-    assignments,
-    users_confirmations,
-    patient_profiles,
-    consultant_profiles,
-    permissions,
-    roles_permissions,
-    roles
-    RESTART IDENTITY CASCADE;
-
--- CORE USER TABLES
-TRUNCATE TABLE
-    patients,
-    consultants
-    RESTART IDENTITY CASCADE;
-
--- LOOKUP TABLES
-TRUNCATE TABLE
-    medical_categories,
-    roles
-    RESTART IDENTITY CASCADE;
-
----------------------------------------------------
+-------------------------------------------------
 -- RE-SEED BASE DATA
 ---------------------------------------------------
 
@@ -142,8 +106,8 @@ VALUES ('👶', 'pediatrics', 'Pediatrics', 'Children''s health'),
        ('🫁', 'pulmonology', 'Pulmonology', 'Respiratory system'),
        ('💧', 'urology', 'Urology', 'Urinary tract'),
        ('👂', 'ent', 'ENT', 'Ear, nose, and throat'),
-       ('🏥', 'general', 'General Practice', 'Primary care');
-
+       ('🏥', 'general', 'General Practice', 'Primary care')
+        ON CONFLICT DO NOTHING;
 COMMIT;
 
 
@@ -164,7 +128,8 @@ SELECT 'seedpatient' || g,
        TRUE,
        'SEED',
        'SEED'
-FROM generate_series(1, 50) g;
+FROM generate_series(1, 50) g
+ON CONFLICT DO NOTHING ;
 
 -- CONSULTANTS
 INSERT INTO consultants (user_id, email, user_type, user_stage, gender, role, specialization, certified, created_by,
@@ -179,7 +144,8 @@ SELECT 'seedconsultant' || g,
        TRUE,
        'SEED',
        'SEED'
-FROM generate_series(1, 20) g;
+FROM generate_series(1, 20) g
+ON CONFLICT DO NOTHING;
 
 -- PATIENT PROFILES
 INSERT INTO patient_profiles (id, phone_number, date_of_birth, username, address, created_by, updated_by)
@@ -190,7 +156,7 @@ SELECT p.id,
        jsonb_build_object('city', 'Lagos', 'country', 'Nigeria'),
        'SEED',
        'SEED'
-FROM patients p;
+FROM patients p ON CONFLICT DO NOTHING;
 
 -- CONSULTANT PROFILES
 INSERT INTO consultant_profiles (id, phone_number, username, experience, title, languages, location,
@@ -210,7 +176,7 @@ SELECT c.id,
                           'unknown'),
        'SEED',
        'SEED'
-FROM consultants c;
+FROM consultants c ON CONFLICT DO NOTHING;
 
 -- SCHEDULE SLOTS
 INSERT INTO schedule_slots(schedule_id, consultant_id, start_time, end_time, utf_offset,
@@ -225,7 +191,7 @@ SELECT 'seedschedule_slots5' || c.id,
        TRUE,
        'SEED',
        'SEED'
-FROM consultants c;
+FROM consultants c ON CONFLICT DO NOTHING;
 
 -- APPOINTMENTS
 INSERT INTO appointments (appointment_id, patient_id, consultant_id, schedule_slot_id,
@@ -244,7 +210,8 @@ SELECT 'seedappointment' || p.id,
        'SEED'
 FROM patients p
          JOIN consultants c ON c.id = ((p.id % 20) + 1)
-         JOIN schedule_slots s ON s.consultant_id = c.id;
+         JOIN schedule_slots s ON s.consultant_id = c.id
+ON CONFLICT DO NOTHING;
 
 -- consultations SESSIONS
 INSERT INTO consultation_sessions (session_id, patient_id, consultant_id, patient_status, condition, created_by,
@@ -256,7 +223,8 @@ SELECT 'seedconsultationsessionid' || a.id,
        'Routine',
        'SEED',
        'SEED'
-FROM appointments a;
+FROM appointments a
+ON CONFLICT DO NOTHING;
 
 -- CONSULTATIONS
 INSERT INTO consultations (consultation_id, channel, status, appointment_id, session_id,
@@ -272,8 +240,8 @@ SELECT 'seedconsultationid' || a.id,
        'SEED',
        'SEED'
 FROM appointments a
-         JOIN consultation_sessions cs ON cs.patient_id = a.patient_id AND cs.consultant_id = a.consultant_id;
-
+         JOIN consultation_sessions cs ON cs.patient_id = a.patient_id AND cs.consultant_id = a.consultant_id
+ON CONFLICT DO NOTHING;
 COMMIT;
 
 BEGIN;
@@ -293,7 +261,8 @@ SELECT DISTINCT 'seedchatsessionid' || a.id,
                 'SEED'
 FROM appointments a
          JOIN patients p ON p.id = a.patient_id
-         JOIN consultants c ON c.id = a.consultant_id;
+         JOIN consultants c ON c.id = a.consultant_id
+ON CONFLICT DO NOTHING;
 
 ---------------------------------------------------
 -- MESSAGES (3 per chat session, deterministic)
@@ -312,7 +281,8 @@ SELECT cs.patient_id,
        cs.chat_session_id,
        'SEED',
        'SEED'
-FROM chat_sessions cs;
+FROM chat_sessions cs
+ON CONFLICT DO NOTHING;
 
 INSERT INTO messages (sender_id,
                       receiver_id,
@@ -328,7 +298,8 @@ SELECT cs.consultant_id,
        cs.chat_session_id,
        'SEED',
        'SEED'
-FROM chat_sessions cs;
+FROM chat_sessions cs
+ON CONFLICT DO NOTHING;
 
 INSERT INTO messages (sender_id,
                       receiver_id,
@@ -344,7 +315,8 @@ SELECT cs.patient_id,
        cs.chat_session_id,
        'SEED',
        'SEED'
-FROM chat_sessions cs;
+FROM chat_sessions cs
+ON CONFLICT DO NOTHING;
 
 ---------------------------------------------------
 -- CONSULTANT STATS (1 per consultants)
@@ -370,7 +342,8 @@ SELECT c.id,
        'SEED',
        'SEED'
 FROM consultants c
-         JOIN patients p ON p.id = ((c.id - 1) % 50) + 1;
+         JOIN patients p ON p.id = ((c.id - 1) % 50) + 1
+ON CONFLICT DO NOTHING;
 
 ---------------------------------------------------
 -- NOTIFICATIONS
@@ -396,7 +369,8 @@ SELECT 'seedappointmentnotificationid' || a.id,
        'SEED',
        'SEED'
 FROM appointments a
-         JOIN patients p ON p.id = a.patient_id;
+         JOIN patients p ON p.id = a.patient_id
+ON CONFLICT DO NOTHING;
 
 -- Chat notification
 INSERT INTO notifications (notification_id,
@@ -417,7 +391,8 @@ SELECT 'seedchatnotificationid' || cs.id,
        cs.chat_session_id,
        'SEED',
        'SEED'
-FROM chat_sessions cs;
+FROM chat_sessions cs
+ON CONFLICT DO NOTHING;
 
 -- consultations notification
 INSERT INTO notifications (notification_id,
@@ -440,6 +415,7 @@ SELECT 'seedconsultationsnotifcationid' || c.id,
        'SEED'
 FROM consultations c
          JOIN appointments a ON a.id = c.appointment_id
-         JOIN patients p ON p.id = a.patient_id;
+         JOIN patients p ON p.id = a.patient_id
+ON CONFLICT DO NOTHING;
 
 COMMIT;

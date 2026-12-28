@@ -4,6 +4,7 @@ import com.divjazz.recommendic.consultation.controller.payload.CheckInResponse;
 import com.divjazz.recommendic.consultation.controller.payload.JoinResponse;
 import com.divjazz.recommendic.consultation.controller.payload.StartResponse;
 import com.divjazz.recommendic.consultation.dto.ConsultationResponseMinimal;
+import com.divjazz.recommendic.consultation.dto.PatientDiagnosisDTO;
 import com.divjazz.recommendic.global.Response;
 import com.divjazz.recommendic.consultation.dto.ConsultationCompleteRequest;
 import com.divjazz.recommendic.consultation.dto.ConsultationResponse;
@@ -69,6 +70,17 @@ public class ConsultationController {
         return ResponseEntity.ok(getResponse(response, HttpStatus.OK
         ));
     }
+
+    @PostMapping(value = "/end")
+    @Operation(summary = "Ends a Consultation Session")
+    public ResponseEntity<Response<ConsultationResponse>> end( @Valid @RequestBody ConsultationCompleteRequest request) {
+        ConsultationResponse response = consultationService.endConsultation(
+                request
+        );
+        return ResponseEntity.ok(getResponse(response, HttpStatus.OK
+        ));
+    }
+
 
 
 }

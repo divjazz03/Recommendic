@@ -10,7 +10,6 @@ public record PatientPrescriptionResponse(
         String diagnosis,
         String date,
         PrescriptionStatus status,
-        String notes,
         Set<MedicationDTO> medications,
         String prescribedBy,
         Boolean selfReported

@@ -1,9 +1,12 @@
-package com.divjazz.recommendic.consultation.model;
+package com.divjazz.recommendic.consultation.model.clinicalnote;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
 
 @Embeddable
 public record Diagnosis(
@@ -15,10 +18,10 @@ public record Diagnosis(
         @Enumerated(EnumType.STRING) DiagnosisRole type,
         @Enumerated(EnumType.STRING) DiagnosisStatus status
 ) {
-    enum DiagnosisRole {
+    public enum DiagnosisRole {
         PRIMARY,SECONDARY, DIFFERENTIAL
     }
-    enum DiagnosisStatus{
+    public enum DiagnosisStatus{
         CONSIDERED,SUSPECTED, RULED_OUT, CONFIRMED, RESOLVED
     }
 }

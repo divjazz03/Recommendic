@@ -16,12 +16,5 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
     Set<Prescription> findAllByPrescribedTo_UserId(String userId);
     Set<Prescription> findAllByPrescriber_UserId(String prescriberId);
     Optional<Prescription> findPrescriptionByPrescriptionId(String prescriptionId);
-
-    @Query("""
-    SELECT p
-        FROM Prescription p
-        JOIN FETCH p.medications m
-        WHERE :date >= m.startDate AND :date <= m.endDate
-    """)
-    Set<Prescription> findPrescriptionsCoinciding(LocalDate date);
+    Optional<Prescription> findPrescriptionByConsultation_ConsultationId(String consultationId);
 }

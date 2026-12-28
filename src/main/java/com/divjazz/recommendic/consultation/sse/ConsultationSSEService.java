@@ -28,6 +28,20 @@ public class ConsultationSSEService {
             sseManager.remove(userId);
         }
     }
+    public void notifyConsultationCompleted(String userId, String consultationId) {
+        SseEmitter emitter = sseManager.getEmitter(userId);
+        try {
+            emitter.send(
+                    SseEmitter.event()
+                            .name(ConsultationSSEEvent.CONSULTATION_COMPLETED.name())
+                            .data(consultationId)
+            );
+        } catch (IOException ex) {
+            emitter.complete();
+            sseManager.remove(userId);
+        }
+    }
+
 
     public void notifyConsultationStarted(String userId, String consultationId) {
         SseEmitter emitter = sseManager.getEmitter(userId);

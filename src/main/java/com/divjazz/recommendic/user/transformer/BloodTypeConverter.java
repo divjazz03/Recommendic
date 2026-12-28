@@ -15,6 +15,9 @@ public class BloodTypeConverter implements AttributeConverter<BloodType, String>
 
     @Override
     public String convertToDatabaseColumn(BloodType attribute) {
+        if (Objects.isNull(attribute)) {
+            return null;
+        }
         return attribute.getValue();
     }
 

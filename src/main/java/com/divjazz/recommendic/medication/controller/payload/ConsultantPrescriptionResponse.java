@@ -15,8 +15,7 @@ public record ConsultantPrescriptionResponse(
         String prescriberId,
         String prescriberName,
         String date,
-        PrescriptionStatus status,
-        String notes
+        PrescriptionStatus status
 ) implements PrescriptionResponse{
 
 }

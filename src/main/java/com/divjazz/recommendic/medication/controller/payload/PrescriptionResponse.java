@@ -1,4 +1,4 @@
 package com.divjazz.recommendic.medication.controller.payload;
 
-public interface PrescriptionResponse {
+public sealed interface PrescriptionResponse permits PatientPrescriptionResponse, ConsultantPrescriptionResponse {
 }

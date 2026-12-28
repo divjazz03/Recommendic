@@ -9,11 +9,16 @@ import com.divjazz.recommendic.consultation.controller.payload.StartResponse;
 import com.divjazz.recommendic.consultation.dto.ConsultationCompleteRequest;
 import com.divjazz.recommendic.consultation.dto.ConsultationResponse;
 import com.divjazz.recommendic.consultation.enums.ConsultationStatus;
+import com.divjazz.recommendic.consultation.event.ConsultationCompletedData;
 import com.divjazz.recommendic.consultation.event.ConsultationEndedWithoutFollowUpData;
 import com.divjazz.recommendic.consultation.exception.ConsultationStartedBeforeAppointmentException;
 import com.divjazz.recommendic.consultation.mapper.ConsultationMapper;
 import com.divjazz.recommendic.consultation.model.Consultation;
 import com.divjazz.recommendic.consultation.model.ConsultationSession;
+import com.divjazz.recommendic.consultation.model.PatientDiagnosis;
+import com.divjazz.recommendic.consultation.model.clinicalnote.Assessment;
+import com.divjazz.recommendic.consultation.model.clinicalnote.ClinicalNote;
+import com.divjazz.recommendic.consultation.model.clinicalnote.Diagnosis;
 import com.divjazz.recommendic.consultation.repository.ConsultationCustomRepository;
 import com.divjazz.recommendic.consultation.repository.ConsultationRepository;
 import com.divjazz.recommendic.consultation.repository.ConsultationSessionRepository;
@@ -40,12 +45,17 @@ import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -63,7 +73,22 @@ public class ConsultationService {
     private final Environment env;
     private final StreamVideoService streamVideoService;
     private final ConsultationSSEService consultationSSEService;
+    private final PatientDiagnosisService patientDiagnosisService;
 
+    private static @NonNull Set<Diagnosis> getDiagnoses(String consultationId, Assessment assessment) {
+        Set<Diagnosis> diagnoses = new HashSet<>();
+        var primaryDiagnosisText = assessment.primaryDiagnosis();
+        if (Objects.nonNull(primaryDiagnosisText)) {
+            Diagnosis primaryDiagnosis = new Diagnosis(consultationId,
+                    "INT1",
+                    "Internal",
+                    primaryDiagnosisText,
+                    Diagnosis.DiagnosisRole.PRIMARY,
+                    Diagnosis.DiagnosisStatus.CONFIRMED);
+            diagnoses.add(primaryDiagnosis);
+        }
+        return diagnoses;
+    }
 
     @Transactional
     public StartResponse startConsultation(String consultationId) {
@@ -123,10 +148,10 @@ public class ConsultationService {
     }
 
     @Transactional
-    public ConsultationResponse completeConsultation(ConsultationCompleteRequest completeRequest) {
+    public ConsultationResponse endConsultation(ConsultationCompleteRequest completeRequest) {
         var consultation = consultationRepository.findByConsultationId(completeRequest.consultationId())
                 .orElseThrow(() -> new EntityNotFoundException("Consultation with id: %s either doesn't exist or has been deleted"));
-        consultation.setConsultationStatus(ConsultationStatus.ENDED);
+        consultation.setConsultationStatus(ConsultationStatus.DOCUMENTATION_PENDING);
         consultation.getAppointment().setStatus(AppointmentStatus.COMPLETED);
         consultation.setEndedAt(LocalDateTime.now());
         var event = new ConsultationEndedWithoutFollowUpData(
@@ -143,7 +168,36 @@ public class ConsultationService {
                 consultation.getAppointment().getConsultant());
     }
 
-    private void verifyConsultationNotStartedOrEnded (Consultation consultation) {
+    @Transactional
+    public ConsultationResponse completeConsultation(ConsultationCompleteRequest completeRequest) {
+        var consultation = consultationRepository.findByConsultationId(completeRequest.consultationId())
+                .orElseThrow(() -> new EntityNotFoundException("Consultation with id: %s either doesn't exist or has been deleted"));
+        consultation.setConsultationStatus(ConsultationStatus.COMPLETED);
+        consultation.setEndedAt(LocalDateTime.now());
+        var event = new ConsultationCompletedData(
+                consultation.getConsultationId(),
+                Instant.now()
+        );
+        applicationEventPublisher.publishEvent(event);
+
+        consultationSSEService.notifyConsultationEnded(consultation.getAppointment().getPatient().getUserId(),
+                consultation.getConsultationId());
+        Set<Diagnosis> diagnoses = consultation.getDiagnosis();
+        Set<PatientDiagnosis> patientDiagnoses = diagnoses.stream().map(diag -> PatientDiagnosis.builder()
+                .code(diag.code())
+                .codingSystem(diag.codingSystem())
+                .type(diag.type())
+                .name(diag.name())
+                .status(diag.status())
+                .consultation(consultation)
+                .build()).collect(Collectors.toSet());
+        patientDiagnosisService.createNewPatientDiagnoses(patientDiagnoses);
+        return consultationMapper.consultationToConsultationResponseWithPatientData(consultation,
+                consultation.getAppointment().getPatient(),
+                consultation.getAppointment().getConsultant());
+    }
+
+    private void verifyConsultationNotStartedOrEnded(Consultation consultation) {
         var consultationStarted = List.of(ConsultationStatus.CHECKED_IN,
                 ConsultationStatus.READY,
                 ConsultationStatus.IN_PROGRESS).contains(consultation.getConsultationStatus());
@@ -183,7 +237,12 @@ public class ConsultationService {
         UserDTO userDTO = authUtils.getCurrentUser();
         Consultation consultation = consultationRepository.findByConsultationId(consultationId)
                 .orElseThrow(() -> new EntityNotFoundException("Consultation not found"));
-       verifyConsultationNotStartedOrEnded(consultation);
+        try {
+            verifyConsultationNotStartedOrEnded(consultation);
+
+        } catch (ConflictException e) {
+            return new CheckInResponse(consultation.getCheckedInAt().toString());
+        }
         Patient patient = consultation.getAppointment().getPatient();
         if (!userDTO.userId().equals(patient.getUserId())) {
             throw new AuthorizationException("You cannot join this consultation because you weren't registered with it");
@@ -209,15 +268,16 @@ public class ConsultationService {
     }
 
     @Transactional(readOnly = true)
-    public Set<ConsultationProjection> retrieveConsultationsByPatientIdToday(String patientId){
+    public Set<ConsultationProjection> retrieveConsultationsByPatientIdToday(String patientId) {
         return consultationRepository.findConsultationByPatientIdForDate(patientId, LocalDate.now());
-    }
-    @Transactional(readOnly = true)
-    public Set<ConsultationProjection> retrieveConsultationsByConsultantIdToday(String consultantId){
-        return consultationRepository.findConsultationByConsultantIdForDate(consultantId, LocalDate.now());
     }
 
     @Transactional(readOnly = true)
+    public Set<ConsultationProjection> retrieveConsultationsByConsultantIdToday(String consultantId) {
+        return consultationRepository.findConsultationByConsultantIdForDate(consultantId, LocalDate.now());
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResponse<ConsultationResponse> retrieveConsultationPaged(Pageable pageable) {
         var currentUser = authUtils.getCurrentUser();
         Page<ConsultationResponse> consultationResponse = Page.empty();
@@ -266,5 +326,11 @@ public class ConsultationService {
 
     public Long getCountConsultationsByConsultantIdAndDate(String consultantId, LocalDate date) {
         return consultationRepository.countAllConsultationsByConsultantIdForDate(consultantId, date);
+    }
+
+    public void setConsultationDiagnosis(Consultation consultation, Assessment assessment) {
+        var diagnoses = getDiagnoses(consultation.getConsultationId(), assessment);
+        consultation.setDiagnosis(diagnoses);
+        consultationRepository.save(consultation);
     }
 }

@@ -1,6 +1,6 @@
 package com.divjazz.recommendic.consultation.repository;
 
-import com.divjazz.recommendic.consultation.model.ClinicalNote;
+import com.divjazz.recommendic.consultation.model.clinicalnote.ClinicalNote;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

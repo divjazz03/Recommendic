@@ -1,4 +1,4 @@
-package com.divjazz.recommendic.consultation.model;
+package com.divjazz.recommendic.consultation.model.clinicalnote;
 
 import java.util.List;
 

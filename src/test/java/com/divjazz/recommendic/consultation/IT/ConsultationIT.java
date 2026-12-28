@@ -10,7 +10,7 @@ import com.divjazz.recommendic.appointment.repository.ScheduleRepository;
 import com.divjazz.recommendic.consultation.enums.ConsultationChannel;
 import com.divjazz.recommendic.consultation.enums.ConsultationStatus;
 import com.divjazz.recommendic.consultation.enums.DocumentationStatus;
-import com.divjazz.recommendic.consultation.model.ClinicalNote;
+import com.divjazz.recommendic.consultation.model.clinicalnote.ClinicalNote;
 import com.divjazz.recommendic.consultation.model.Consultation;
 import com.divjazz.recommendic.consultation.model.ConsultationSession;
 import com.divjazz.recommendic.consultation.repository.ClinicalNoteRepository;
@@ -40,7 +40,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.*;
-import java.time.format.DateTimeFormatter;
 import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;

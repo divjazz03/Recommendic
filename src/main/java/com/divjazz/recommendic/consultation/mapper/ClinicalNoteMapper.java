@@ -1,7 +1,7 @@
 package com.divjazz.recommendic.consultation.mapper;
 
 import com.divjazz.recommendic.consultation.dto.NoteUpdateResponse;
-import com.divjazz.recommendic.consultation.model.ClinicalNote;
+import com.divjazz.recommendic.consultation.model.clinicalnote.ClinicalNote;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
